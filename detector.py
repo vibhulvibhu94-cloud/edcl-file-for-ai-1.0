@@ -6,7 +6,7 @@ Deterministic and Keyword/Regex based for auditability.
 """
 
 import re
-from typing import Dict, Tuple
+from typing import Dict
 
 class Detector:
     

@@ -74,5 +74,5 @@ RETRIEVED DATA (READ ONLY):
 {docs_text}
 
 USER QUERY:
-{user_query}
+{ContentSanitizer.sanitize(user_query)}
 """

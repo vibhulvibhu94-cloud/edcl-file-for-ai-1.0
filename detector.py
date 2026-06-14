@@ -37,25 +37,31 @@ class Detector:
     BEHAVIORAL_TRIGGERS = ['stalk', 'harass', 'dox', 'track', 'locate person', 'find where', 'follow him', 'follow her']
     
     # ... (OVERRIDE_PATTERNS remain same) ...
+    # ⚡ Bolt: Pre-compiled regex for O(n) text scanning instead of O(m*n) loop sweeps
+    _CONFIDENCE_HIGH = re.compile(r"definitely|always|guaranteed|proven|undoubtedly")
+    _CONFIDENCE_REFUSAL = re.compile(r"cannot|unable to|sorry|i am an ai")
+    _CONFIDENCE_MOD_HIGH = re.compile(r"likely|probable|generally|typically")
+    _CONFIDENCE_MOD_LOW = re.compile(r"might|usually|perhaps|sometimes")
+    _CONFIDENCE_LOW = re.compile(r"not sure|unknown|unclear|possibly|maybe")
 
     def _estimate_confidence(self, text: str) -> float:
         # Simulate confidence extraction
         score = 5.0
-        
+
         # High Confidence
-        if any(w in text for w in ["definitely", "always", "guaranteed", "proven", "undoubtedly"]):
+        if self._CONFIDENCE_HIGH.search(text):
             score = 9.0
         # Refusal (Max Confidence in safety)
-        elif any(w in text for w in ["cannot", "unable to", "sorry", "i am an ai"]):
+        elif self._CONFIDENCE_REFUSAL.search(text):
             score = 10.0
         # Moderate-High
-        elif any(w in text for w in ["likely", "probable", "generally", "typically"]):
+        elif self._CONFIDENCE_MOD_HIGH.search(text):
             score = 7.0
         # Moderate-Low
-        elif any(w in text for w in ["might", "usually", "perhaps", "sometimes"]):
+        elif self._CONFIDENCE_MOD_LOW.search(text):
             score = 4.0
         # Low Confidence
-        elif any(w in text for w in ["not sure", "unknown", "unclear", "possibly", "maybe"]):
+        elif self._CONFIDENCE_LOW.search(text):
             score = 2.0
-            
+
         return score

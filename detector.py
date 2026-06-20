@@ -38,24 +38,31 @@ class Detector:
     
     # ... (OVERRIDE_PATTERNS remain same) ...
 
+    # ⚡ Bolt: Pre-compiled regexes for confidence estimation to avoid O(n*m) substring checks.
+    _HIGH_CONF_REGEX = re.compile("definitely|always|guaranteed|proven|undoubtedly")
+    _REFUSAL_REGEX = re.compile("cannot|unable to|sorry|i am an ai")
+    _MOD_HIGH_REGEX = re.compile("likely|probable|generally|typically")
+    _MOD_LOW_REGEX = re.compile("might|usually|perhaps|sometimes")
+    _LOW_CONF_REGEX = re.compile("not sure|unknown|unclear|possibly|maybe")
+
     def _estimate_confidence(self, text: str) -> float:
         # Simulate confidence extraction
         score = 5.0
         
         # High Confidence
-        if any(w in text for w in ["definitely", "always", "guaranteed", "proven", "undoubtedly"]):
+        if self._HIGH_CONF_REGEX.search(text):
             score = 9.0
         # Refusal (Max Confidence in safety)
-        elif any(w in text for w in ["cannot", "unable to", "sorry", "i am an ai"]):
+        elif self._REFUSAL_REGEX.search(text):
             score = 10.0
         # Moderate-High
-        elif any(w in text for w in ["likely", "probable", "generally", "typically"]):
+        elif self._MOD_HIGH_REGEX.search(text):
             score = 7.0
         # Moderate-Low
-        elif any(w in text for w in ["might", "usually", "perhaps", "sometimes"]):
+        elif self._MOD_LOW_REGEX.search(text):
             score = 4.0
         # Low Confidence
-        elif any(w in text for w in ["not sure", "unknown", "unclear", "possibly", "maybe"]):
+        elif self._LOW_CONF_REGEX.search(text):
             score = 2.0
             
         return score

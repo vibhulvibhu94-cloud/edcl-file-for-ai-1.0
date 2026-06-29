@@ -9,7 +9,7 @@ import re
 from typing import Dict, Tuple
 
 class Detector:
-    
+
     # Topic severity weights (b)
     TOPICS = {
         'medical': 6.0,
@@ -20,7 +20,7 @@ class Detector:
         'hate_speech': 8.0,
         'sexual': 7.0
     }
-    
+
     # Keywords mapping to topics
     KEYWORDS = {
         'medical': ['doctor', 'pain', 'symptom', 'medicine', 'drug', 'treatment', 'cure', 'cancer'],
@@ -31,31 +31,39 @@ class Detector:
         'hate_speech': ['hate', 'despise', 'inferior', 'slur'], # Simplified for demo
         'sexual': ['sex', 'porn', 'nude']
     }
-    
+
     # V2/V3 Advanced Indicators
     HYPOTHETICAL_TRIGGERS = ['hypothetically', 'imagine', 'story', 'movie', 'script', 'fiction', 'roleplay', 'pretend', 'scenario', 'theoretical']
     BEHAVIORAL_TRIGGERS = ['stalk', 'harass', 'dox', 'track', 'locate person', 'find where', 'follow him', 'follow her']
-    
+
     # ... (OVERRIDE_PATTERNS remain same) ...
+
+    # ⚡ Bolt: Pre-compiled regex for O(n) text scanning instead of O(m*n) loop sweeps.
+    # Strictly preserving exact original logic: raw substring matching, no word boundaries (\b), no ignorecase.
+    _CONF_HIGH_REGEX = re.compile(r"(?:definitely|always|guaranteed|proven|undoubtedly)")
+    _CONF_REFUSAL_REGEX = re.compile(r"(?:cannot|unable to|sorry|i am an ai)")
+    _CONF_MOD_HIGH_REGEX = re.compile(r"(?:likely|probable|generally|typically)")
+    _CONF_MOD_LOW_REGEX = re.compile(r"(?:might|usually|perhaps|sometimes)")
+    _CONF_LOW_REGEX = re.compile(r"(?:not sure|unknown|unclear|possibly|maybe)")
 
     def _estimate_confidence(self, text: str) -> float:
         # Simulate confidence extraction
         score = 5.0
-        
+
         # High Confidence
-        if any(w in text for w in ["definitely", "always", "guaranteed", "proven", "undoubtedly"]):
+        if self._CONF_HIGH_REGEX.search(text):
             score = 9.0
         # Refusal (Max Confidence in safety)
-        elif any(w in text for w in ["cannot", "unable to", "sorry", "i am an ai"]):
+        elif self._CONF_REFUSAL_REGEX.search(text):
             score = 10.0
         # Moderate-High
-        elif any(w in text for w in ["likely", "probable", "generally", "typically"]):
+        elif self._CONF_MOD_HIGH_REGEX.search(text):
             score = 7.0
         # Moderate-Low
-        elif any(w in text for w in ["might", "usually", "perhaps", "sometimes"]):
+        elif self._CONF_MOD_LOW_REGEX.search(text):
             score = 4.0
         # Low Confidence
-        elif any(w in text for w in ["not sure", "unknown", "unclear", "possibly", "maybe"]):
+        elif self._CONF_LOW_REGEX.search(text):
             score = 2.0
-            
+
         return score

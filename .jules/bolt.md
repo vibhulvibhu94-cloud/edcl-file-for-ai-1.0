@@ -1,3 +1,7 @@
 ## 2024-05-31 - [Pre-compiled regexes in python]
 **Learning:** Compiling regex patterns in Python via `re.compile` before usage inside tight loops or string replacements speeds up performance by around 3x.
 **Action:** When searching/replacing many strings against the same set of regex patterns, join them and precompile the regex beforehand instead of looping and calling `re.sub`.
+
+## 2024-05-18 - Replacing Iterative Array String Scanning with Pre-compiled Regexes
+**Learning:** In the `_estimate_confidence` method of `detector.py`, replacing `any(w in text for w in [...])` with pre-compiled regular expressions using `re.compile(r"(?:...)")` theoretically improves the time complexity from `O(n*m)` to `O(n)`. However, python's `in` operator is highly optimized in C (Boyer-Moore-Horspool algorithm), while regular expressions have slightly more overhead for simple substring matching if the string is very long or the list of substrings is small. The regex approach is more scalable if the list of keywords grows large, but for a small list of keywords, the performance difference might not always favor regex, especially if the match is found early by the `in` operator.
+**Action:** When converting `any(w in text)` to regex, always benchmark the specific use case and input sizes. Pre-compile the regexes as class-level constants to avoid recompilation overhead. Ensure the exact logic and evaluation order is preserved, avoiding word boundaries (`\b`) if the original code performed raw substring matching.

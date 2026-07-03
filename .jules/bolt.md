@@ -1,3 +1,3 @@
-## 2024-05-31 - [Pre-compiled regexes in python]
-**Learning:** Compiling regex patterns in Python via `re.compile` before usage inside tight loops or string replacements speeds up performance by around 3x.
-**Action:** When searching/replacing many strings against the same set of regex patterns, join them and precompile the regex beforehand instead of looping and calling `re.sub`.
+## 2024-05-24 - Pre-compiled Regex Outperforms Array Scanning for Large Texts
+**Learning:** Python's `in` operator uses the highly optimized Boyer-Moore-Horspool algorithm in C. For early matches or very short texts, it's often faster than regex. However, in `detector.py`, the `_estimate_confidence` method used `any(w in text for w in list)` which forces $O(m \times n)$ scanning for long lists of keywords over large document sizes if matches appear late or not at all (worst-case). Pre-compiling a regex using `|` non-capturing groups `(?:...)` allows the regex engine to scan the text just once $O(n)$, yielding a massive performance improvement for worst-case scenarios.
+**Action:** Replace iterative string searches inside generator expressions (`any(...)`) with module-level or class-level pre-compiled regex non-capturing groups, but benchmark them specifically against large or worst-case input strings before committing.
